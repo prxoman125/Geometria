@@ -55,18 +55,18 @@ st.markdown(
 
 st.title("Vista Superior de Cancha Interactiva")
 
-# Controles en la barra lateral
-st.sidebar.header("Ajustar Dimensiones (metros)")
-largo = st.sidebar.slider("Largo de la cancha (m)", min_value=20, max_value=120, value=105)
-ancho = st.sidebar.slider("Ancho de la cancha (m)", min_value=15, max_value=90, value=68)
+# Dimensiones fijas e incambiables de la cancha
+largo = 38
+ancho = 22
 
-max_porteria = max(2, ancho - 4)
-porteria_valor_inicial = min(7.32, float(max_porteria))
+# Control en la barra lateral para el ancho de la portería (base 5.0 m)
+st.sidebar.header("Ajustar Portería (metros)")
+max_porteria = float(max(2, ancho - 4))
 ancho_porteria = st.sidebar.slider(
     "Ancho de la portería (m)",
     min_value=1.0,
-    max_value=float(max_porteria),
-    value=porteria_valor_inicial,
+    max_value=max_porteria,
+    value=5.0,
     step=0.1,
 )
 profundidad_porteria = max(1.5, largo * 0.025)
