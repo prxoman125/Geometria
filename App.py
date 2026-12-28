@@ -10,6 +10,18 @@ st.sidebar.header("Ajustar Dimensiones (metros)")
 largo = st.sidebar.slider("Largo de la cancha (m)", min_value=20, max_value=120, value=105)
 ancho = st.sidebar.slider("Ancho de la cancha (m)", min_value=15, max_value=90, value=68)
 
+# El ancho de la portería no puede superar el ancho total de la cancha
+max_porteria = max(2, ancho - 4)
+porteria_valor_inicial = min(7.32, float(max_porteria))
+ancho_porteria = st.sidebar.slider(
+    "Ancho de la portería (m)",
+    min_value=1.0,
+    max_value=float(max_porteria),
+    value=porteria_valor_inicial,
+    step=0.1,
+)
+profundidad_porteria = max(1.5, largo * 0.025)
+
 # Configuración de la figura
 fig, ax = plt.subplots(figsize=(8, 6))
 ax.set_facecolor("#2e7d32")  # Color verde césped
@@ -37,9 +49,9 @@ area_der = patches.Rectangle((largo - area_largo, area_y), area_largo, area_anch
 ax.add_patch(area_izq)
 ax.add_patch(area_der)
 
-# Áreas chicas
+# Áreas chicas (adaptadas al ancho de la portería)
 chica_largo = largo * 0.05
-chica_ancho = ancho * 0.25
+chica_ancho = min(ancho * 0.85, max(ancho * 0.25, ancho_porteria + ancho * 0.12))
 chica_y = (ancho - chica_ancho) / 2
 
 chica_izq = patches.Rectangle((0, chica_y), chica_largo, chica_ancho, linewidth=2, edgecolor="white", facecolor="none")
@@ -47,14 +59,37 @@ chica_der = patches.Rectangle((largo - chica_largo, chica_y), chica_largo, chica
 ax.add_patch(chica_izq)
 ax.add_patch(chica_der)
 
+# Porterías (izquierda y derecha)
+porteria_y = (ancho - ancho_porteria) / 2
+
+porteria_izq = patches.Rectangle(
+    (-profundidad_porteria, porteria_y),
+    profundidad_porteria,
+    ancho_porteria,
+    linewidth=2.2,
+    edgecolor="#f5f5f5",
+    facecolor="#ffffff33",
+)
+porteria_der = patches.Rectangle(
+    (largo, porteria_y),
+    profundidad_porteria,
+    ancho_porteria,
+    linewidth=2.2,
+    edgecolor="#f5f5f5",
+    facecolor="#ffffff33",
+)
+ax.add_patch(porteria_izq)
+ax.add_patch(porteria_der)
+
 # Ajustes de ejes y proporción real
-margen = max(largo, ancho) * 0.08
-ax.set_xlim(-margen, largo + margen)
-ax.set_ylim(-margen, ancho + margen)
+margen_x = max(largo, ancho) * 0.08 + profundidad_porteria
+margen_y = max(largo, ancho) * 0.08
+ax.set_xlim(-margen_x, largo + margen_x)
+ax.set_ylim(-margen_y, ancho + margen_y)
 ax.set_aspect("equal")  # Mantiene la proporción real entre ancho y largo
 ax.set_xlabel("Largo (m)")
 ax.set_ylabel("Ancho (m)")
-ax.set_title(f"Dimensiones: {largo}m x {ancho}m")
+ax.set_title(f"Cancha: {largo}m x {ancho}m | Portería: {ancho_porteria:.1f}m")
 
 # Ocultar los bordes negros innecesarios
 for spine in ax.spines.values():
