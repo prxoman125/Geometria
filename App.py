@@ -21,9 +21,9 @@ ancho_porteria = st.sidebar.slider(
 )
 profundidad_porteria = max(1.5, largo * 0.025)
 
-st.sidebar.header("Transparencia")
-opacidad_lineas = st.sidebar.slider("Opacidad de líneas y textos", min_value=0.1, max_value=1.0, value=0.85, step=0.05)
-opacidad_relleno = st.sidebar.slider("Opacidad del relleno translúcido", min_value=0.0, max_value=0.6, value=0.12, step=0.02)
+# Valores fijos e incambiables de transparencia
+opacidad_lineas = 1.0
+opacidad_relleno = 0.0
 
 color_blanco = (1.0, 1.0, 1.0, opacidad_lineas)
 color_relleno = (1.0, 1.0, 1.0, opacidad_relleno)
