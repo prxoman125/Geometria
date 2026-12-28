@@ -71,6 +71,26 @@ ancho_porteria = st.sidebar.slider(
 )
 profundidad_porteria = max(1.5, largo * 0.025)
 
+# Controles para los jugadores
+st.sidebar.header("Posición de Jugadores")
+invertir_lados = st.sidebar.checkbox("Invertir lado de los jugadores", value=False)
+
+st.sidebar.subheader("Jugador Azul")
+azul_x = st.sidebar.slider("X Azul (m)", min_value=0.0, max_value=float(largo), value=9.5, step=0.5)
+azul_y = st.sidebar.slider("Y Azul (m)", min_value=0.0, max_value=float(ancho), value=11.0, step=0.5)
+
+st.sidebar.subheader("Jugador Rojo")
+rojo_x = st.sidebar.slider("X Rojo (m)", min_value=0.0, max_value=float(largo), value=28.5, step=0.5)
+rojo_y = st.sidebar.slider("Y Rojo (m)", min_value=0.0, max_value=float(ancho), value=11.0, step=0.5)
+
+# Aplicar inversión de lados en espejo sobre la línea central si está activado
+if invertir_lados:
+    plot_azul_x = largo - azul_x
+    plot_rojo_x = largo - rojo_x
+else:
+    plot_azul_x = azul_x
+    plot_rojo_x = rojo_x
+
 # Valores fijos e incambiables de transparencia
 opacidad_lineas = 1.0
 opacidad_relleno = 0.0
@@ -139,6 +159,14 @@ porteria_der = patches.Rectangle(
 )
 ax.add_patch(porteria_izq)
 ax.add_patch(porteria_der)
+
+# Dibujar jugadores
+ax.scatter(plot_azul_x, azul_y, s=220, color="#2196F3", edgecolors="white", linewidths=1.5, zorder=5, label="Equipo Azul")
+ax.scatter(plot_rojo_x, rojo_y, s=220, color="#F44336", edgecolors="white", linewidths=1.5, zorder=5, label="Equipo Rojo")
+
+# Etiquetas discretas con las coordenadas junto a cada punto
+ax.text(plot_azul_x, azul_y + 1.0, f"({plot_azul_x:.1f}, {azul_y:.1f})", color="white", fontsize=8, ha="center", va="bottom", zorder=6)
+ax.text(plot_rojo_x, rojo_y + 1.0, f"({plot_rojo_x:.1f}, {rojo_y:.1f})", color="white", fontsize=8, ha="center", va="bottom", zorder=6)
 
 # Ajustes de ejes y proporción real con texto en blanco
 margen_x = max(largo, ancho) * 0.08 + profundidad_porteria
