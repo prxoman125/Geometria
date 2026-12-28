@@ -5,6 +5,30 @@ import streamlit as st
 st.set_page_config(page_title="Cancha en Vista Superior", layout="centered")
 st.title("Vista Superior de Cancha Interactiva")
 
+# Sliders en blanco (barra activa, control circular y etiqueta del valor)
+st.markdown(
+    """
+    <style>
+    [data-testid="stSlider"] {
+        --st-primary-color: #ffffff;
+    }
+    [data-testid="stSlider"] [data-testid="stThumbValue"],
+    [data-testid="stSlider"] [data-testid="stTickBarMin"],
+    [data-testid="stSlider"] [data-testid="stTickBarMax"] {
+        color: #ffffff;
+    }
+    [data-testid="stSlider"] div[role="slider"] {
+        background-color: #ffffff;
+        border-color: #ffffff;
+    }
+    [data-testid="stSlider"] [data-baseweb="slider"] > div > div > div {
+        background-color: #ffffff;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 # Controles en la barra lateral
 st.sidebar.header("Ajustar Dimensiones (metros)")
 largo = st.sidebar.slider("Largo de la cancha (m)", min_value=20, max_value=120, value=105)
