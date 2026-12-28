@@ -22,9 +22,10 @@ ancho_porteria = st.sidebar.slider(
 )
 profundidad_porteria = max(1.5, largo * 0.025)
 
-# Configuración de la figura
+# Configuración de la figura en modo oscuro
 fig, ax = plt.subplots(figsize=(8, 6))
-ax.set_facecolor("#2e7d32")  # Color verde césped
+fig.patch.set_facecolor("#0e1117")  # Fondo exterior acorde al modo oscuro
+ax.set_facecolor("#000000")  # Fondo de la cancha en negro
 
 # Líneas exteriores de la cancha
 cancha = patches.Rectangle((0, 0), largo, ancho, linewidth=2, edgecolor="white", facecolor="none")
@@ -67,29 +68,30 @@ porteria_izq = patches.Rectangle(
     profundidad_porteria,
     ancho_porteria,
     linewidth=2.2,
-    edgecolor="#f5f5f5",
-    facecolor="#ffffff33",
+    edgecolor="white",
+    facecolor="#ffffff22",
 )
 porteria_der = patches.Rectangle(
     (largo, porteria_y),
     profundidad_porteria,
     ancho_porteria,
     linewidth=2.2,
-    edgecolor="#f5f5f5",
-    facecolor="#ffffff33",
+    edgecolor="white",
+    facecolor="#ffffff22",
 )
 ax.add_patch(porteria_izq)
 ax.add_patch(porteria_der)
 
-# Ajustes de ejes y proporción real
+# Ajustes de ejes y proporción real con texto y números en blanco
 margen_x = max(largo, ancho) * 0.08 + profundidad_porteria
 margen_y = max(largo, ancho) * 0.08
 ax.set_xlim(-margen_x, largo + margen_x)
 ax.set_ylim(-margen_y, ancho + margen_y)
-ax.set_aspect("equal")  # Mantiene la proporción real entre ancho y largo
-ax.set_xlabel("Largo (m)")
-ax.set_ylabel("Ancho (m)")
-ax.set_title(f"Cancha: {largo}m x {ancho}m | Portería: {ancho_porteria:.1f}m")
+ax.set_aspect("equal")
+ax.set_xlabel("Largo (m)", color="white")
+ax.set_ylabel("Ancho (m)", color="white")
+ax.set_title(f"Cancha: {largo}m x {ancho}m | Portería: {ancho_porteria:.1f}m", color="white")
+ax.tick_params(colors="white")
 
 # Ocultar los bordes negros innecesarios
 for spine in ax.spines.values():
