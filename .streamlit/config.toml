@@ -1,6 +1,6 @@
 [theme]
 base = "dark"
-primaryColor = "#00008B"
+primaryColor = "#ffffff"
 
 [theme.sidebar]
-primaryColor = "#00008B"
+primaryColor = "#ffffff"
