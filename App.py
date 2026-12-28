@@ -1,5 +1,6 @@
 import matplotlib.patches as patches
 import matplotlib.pyplot as plt
+import numpy as np
 import streamlit as st
 
 st.set_page_config(page_title="Cancha en Vista Superior", layout="centered")
@@ -71,25 +72,68 @@ ancho_porteria = st.sidebar.slider(
 )
 profundidad_porteria = max(1.5, largo * 0.025)
 
-# Controles para los jugadores
-st.sidebar.header("Posición de Jugadores")
-invertir_lados = st.sidebar.checkbox("Invertir lado de los jugadores", value=False)
+porteria_y_min = (ancho - ancho_porteria) / 2
+porteria_y_max = porteria_y_min + ancho_porteria
 
-st.sidebar.subheader("Jugador Azul")
-azul_x = st.sidebar.slider("X Azul (m)", min_value=0.0, max_value=float(largo), value=9.5, step=0.5)
-azul_y = st.sidebar.slider("Y Azul (m)", min_value=0.0, max_value=float(ancho), value=11.0, step=0.5)
+# Controles para Delantero Rojo, Balón y Portero Blanco (lado izquierdo)
+st.sidebar.header("Posiciones")
 
-st.sidebar.subheader("Jugador Rojo")
-rojo_x = st.sidebar.slider("X Rojo (m)", min_value=0.0, max_value=float(largo), value=28.5, step=0.5)
-rojo_y = st.sidebar.slider("Y Rojo (m)", min_value=0.0, max_value=float(ancho), value=11.0, step=0.5)
+st.sidebar.subheader("Delantero (Rojo)")
+rojo_x = st.sidebar.slider("X Rojo (m)", min_value=0.0, max_value=float(largo), value=14.0, step=0.5)
+rojo_y = st.sidebar.slider("Y Rojo (m)", min_value=0.0, max_value=float(ancho), value=13.0, step=0.5)
 
-# Aplicar inversión de lados en espejo sobre la línea central si está activado
-if invertir_lados:
-    plot_azul_x = largo - azul_x
-    plot_rojo_x = largo - rojo_x
+st.sidebar.subheader("Balón")
+balon_x = st.sidebar.slider("X Balón (m)", min_value=0.0, max_value=float(largo), value=13.0, step=0.5)
+balon_y = st.sidebar.slider("Y Balón (m)", min_value=0.0, max_value=float(ancho), value=12.5, step=0.5)
+
+st.sidebar.subheader("Portero Contrario (Blanco)")
+portero_x = st.sidebar.slider("X Portero (m)", min_value=0.0, max_value=6.0, value=1.2, step=0.2)
+portero_y = st.sidebar.slider(
+    "Y Portero (m)",
+    min_value=round(porteria_y_min, 1),
+    max_value=round(porteria_y_max, 1),
+    value=round(ancho / 2, 1),
+    step=0.1,
+)
+
+# --- Cálculo de la dirección de tiro más probable (hacia la portería izquierda) ---
+# Evaluamos puntos a lo largo de la línea de gol izquierda (x = 0)
+puntos_gol_y = np.linspace(porteria_y_min + 0.15, porteria_y_max - 0.15, 25)
+
+# Distancia perpendicular del portero a cada posible línea de tiro desde el balón
+dx_tiro = 0.0 - balon_x
+mejor_y = ancho / 2
+mejor_margen = -1.0
+
+for gy in puntos_gol_y:
+    dy_tiro = gy - balon_y
+    longitud = np.hypot(dx_tiro, dy_tiro)
+    if longitud == 0:
+        continue
+    # Proyección del portero sobre el segmento balón -> punto en la portería
+    t = ((portero_x - balon_x) * dx_tiro + (portero_y - balon_y) * dy_tiro) / (longitud**2)
+    t = np.clip(t, 0.0, 1.0)
+    proj_x = balon_x + t * dx_tiro
+    proj_y = balon_y + t * dy_tiro
+    distancia_al_portero = np.hypot(portero_x - proj_x, portero_y - proj_y)
+
+    # Pequeña penalización si el tiro va muy pegado al poste
+    margen_poste = min(gy - porteria_y_min, porteria_y_max - gy)
+    puntaje = distancia_al_portero + 0.05 * margen_poste
+    if puntaje > mejor_margen:
+        mejor_margen = puntaje
+        mejor_y = gy
+
+# Determinar la zona recomendada y la distancia del delantero al balón
+tercio = ancho_porteria / 3
+if mejor_y < porteria_y_min + tercio:
+    zona_tiro = "Palo inferior (izquierdo)"
+elif mejor_y > porteria_y_max - tercio:
+    zona_tiro = "Palo superior (derecho)"
 else:
-    plot_azul_x = azul_x
-    plot_rojo_x = rojo_x
+    zona_tiro = "Centro de la portería"
+
+distancia_delantero_balon = np.hypot(rojo_x - balon_x, rojo_y - balon_y)
 
 # Valores fijos e incambiables de transparencia
 opacidad_lineas = 1.0
@@ -139,10 +183,8 @@ ax.add_patch(chica_izq)
 ax.add_patch(chica_der)
 
 # Porterías translúcidas
-porteria_y = (ancho - ancho_porteria) / 2
-
 porteria_izq = patches.Rectangle(
-    (-profundidad_porteria, porteria_y),
+    (-profundidad_porteria, porteria_y_min),
     profundidad_porteria,
     ancho_porteria,
     linewidth=2.2,
@@ -150,7 +192,7 @@ porteria_izq = patches.Rectangle(
     facecolor=color_relleno,
 )
 porteria_der = patches.Rectangle(
-    (largo, porteria_y),
+    (largo, porteria_y_min),
     profundidad_porteria,
     ancho_porteria,
     linewidth=2.2,
@@ -160,13 +202,25 @@ porteria_der = patches.Rectangle(
 ax.add_patch(porteria_izq)
 ax.add_patch(porteria_der)
 
-# Dibujar jugadores
-ax.scatter(plot_azul_x, azul_y, s=220, color="#2196F3", edgecolors="white", linewidths=1.5, zorder=5, label="Equipo Azul")
-ax.scatter(plot_rojo_x, rojo_y, s=220, color="#F44336", edgecolors="white", linewidths=1.5, zorder=5, label="Equipo Rojo")
+# Línea punteada / flecha del tiro más probable
+if balon_x > 0.2:
+    ax.annotate(
+        "",
+        xy=(0.0, mejor_y),
+        xytext=(balon_x, balon_y),
+        arrowprops=dict(arrowstyle="->", color="#FFD54F", lw=2, linestyle="--"),
+        zorder=4,
+    )
 
-# Etiquetas discretas con las coordenadas junto a cada punto
-ax.text(plot_azul_x, azul_y + 1.0, f"({plot_azul_x:.1f}, {azul_y:.1f})", color="white", fontsize=8, ha="center", va="bottom", zorder=6)
-ax.text(plot_rojo_x, rojo_y + 1.0, f"({plot_rojo_x:.1f}, {rojo_y:.1f})", color="white", fontsize=8, ha="center", va="bottom", zorder=6)
+# Dibujar Delantero Rojo, Portero Blanco y Balón
+ax.scatter(rojo_x, rojo_y, s=220, color="#F44336", edgecolors="white", linewidths=1.5, zorder=5)
+ax.text(rojo_x, rojo_y + 1.0, f"Delantero ({rojo_x:.1f}, {rojo_y:.1f})", color="white", fontsize=8, ha="center", va="bottom", zorder=6)
+
+ax.scatter(portero_x, portero_y, s=200, color="#FFFFFF", edgecolors="#222222", linewidths=1.5, zorder=5)
+ax.text(portero_x, portero_y - 1.1, "Portero", color="white", fontsize=8, ha="center", va="top", zorder=6)
+
+ax.scatter(balon_x, balon_y, s=90, color="#FFD54F", edgecolors="black", linewidths=1.2, zorder=6)
+ax.text(balon_x, balon_y - 0.9, "Balón", color="#FFD54F", fontsize=7.5, ha="center", va="top", zorder=6)
 
 # Ajustes de ejes y proporción real con texto en blanco
 margen_x = max(largo, ancho) * 0.08 + profundidad_porteria
@@ -182,7 +236,18 @@ ax.tick_params(colors=color_blanco)
 for spine in ax.spines.values():
     spine.set_visible(False)
 
-# Recortar espacio superior e inferior extra dentro de la figura
 fig.subplots_adjust(top=0.92, bottom=0.12)
 
 st.pyplot(fig, transparent=True)
+
+# Respuesta de análisis de tiro debajo de la cancha
+if distancia_delantero_balon > 2.5:
+    st.warning(
+        f"El delantero está a **{distancia_delantero_balon:.1f} m** del balón. "
+        f"Si logra rematar desde ahí, la zona más abierta es el **{zona_tiro}** (Y ≈ {mejor_y:.1f} m)."
+    )
+else:
+    st.info(
+        f"**Tiro más probable:** hacia el **{zona_tiro}** (punto Y ≈ {mejor_y:.1f} m en la portería izquierda), "
+        f"ya que es el ángulo con mayor espacio libre respecto al portero."
+    )
