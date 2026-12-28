@@ -5,24 +5,31 @@ import streamlit as st
 st.set_page_config(page_title="Cancha en Vista Superior", layout="centered")
 st.title("Vista Superior de Cancha Interactiva")
 
-# Sliders en blanco (barra activa, control circular y etiqueta del valor)
+# Ocultar barra superior, menú y enlace/logo de GitHub + ajustar sliders en blanco
 st.markdown(
     """
     <style>
-    [data-testid="stSlider"] {
-        --st-primary-color: #ffffff;
+    header[data-testid="stHeader"],
+    #MainMenu,
+    [data-testid="stToolbar"],
+    [data-testid="stDecoration"],
+    .stDeployButton,
+    a[href*="github.com"] {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    [data-testid="stSlider"] [data-baseweb="slider"] > div > div {
+        background-color: #ffffff !important;
+    }
+    [data-testid="stSlider"] div[role="slider"] {
+        background-color: #ffffff !important;
+        border-color: #ffffff !important;
     }
     [data-testid="stSlider"] [data-testid="stThumbValue"],
     [data-testid="stSlider"] [data-testid="stTickBarMin"],
     [data-testid="stSlider"] [data-testid="stTickBarMax"] {
-        color: #ffffff;
-    }
-    [data-testid="stSlider"] div[role="slider"] {
-        background-color: #ffffff;
-        border-color: #ffffff;
-    }
-    [data-testid="stSlider"] [data-baseweb="slider"] > div > div > div {
-        background-color: #ffffff;
+        color: #ffffff !important;
     }
     </style>
     """,
