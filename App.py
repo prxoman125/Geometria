@@ -4,7 +4,7 @@ import streamlit as st
 
 st.set_page_config(page_title="Cancha en Vista Superior", layout="centered")
 
-# Ocultar barra superior y enlace de GitHub + barra lateral al 40% + sliders blancos + subir contenido
+# Ocultar barra superior y enlace de GitHub + barra lateral al 30% + sliders blancos + subir contenido
 st.markdown(
     """
     <style>
@@ -18,11 +18,11 @@ st.markdown(
         visibility: hidden !important;
     }
 
-    /* Barra lateral izquierda al 40% del ancho de la pantalla */
+    /* Barra lateral izquierda al 30% del ancho de la pantalla */
     section[data-testid="stSidebar"] {
-        width: 40vw !important;
-        min-width: 40vw !important;
-        max-width: 40vw !important;
+        width: 30vw !important;
+        min-width: 30vw !important;
+        max-width: 30vw !important;
     }
 
     /* Subir el contenedor principal acercándolo al borde superior */
