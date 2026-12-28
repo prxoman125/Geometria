@@ -3,9 +3,8 @@ import matplotlib.pyplot as plt
 import streamlit as st
 
 st.set_page_config(page_title="Cancha en Vista Superior", layout="centered")
-st.title("Vista Superior de Cancha Interactiva")
 
-# Ocultar barra superior, menú y enlace/logo de GitHub + ajustar sliders en blanco
+# Ocultar barra superior y enlace de GitHub + ajustar sliders en blanco y subir contenido
 st.markdown(
     """
     <style>
@@ -17,6 +16,17 @@ st.markdown(
     a[href*="github.com"] {
         display: none !important;
         visibility: hidden !important;
+    }
+
+    /* Subir el contenedor principal acercándolo al borde superior */
+    .block-container {
+        padding-top: 1rem !important;
+        padding-bottom: 1rem !important;
+    }
+
+    h1 {
+        margin-top: -0.6rem !important;
+        margin-bottom: 0.4rem !important;
     }
 
     [data-testid="stSlider"] [data-baseweb="slider"] > div > div {
@@ -35,6 +45,8 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
+st.title("Vista Superior de Cancha Interactiva")
 
 # Controles en la barra lateral
 st.sidebar.header("Ajustar Dimensiones (metros)")
@@ -129,10 +141,13 @@ ax.set_ylim(-margen_y, ancho + margen_y)
 ax.set_aspect("equal")
 ax.set_xlabel("Largo (m)", color=color_blanco)
 ax.set_ylabel("Ancho (m)", color=color_blanco)
-ax.set_title(f"Cancha: {largo}m x {ancho}m | Portería: {ancho_porteria:.1f}m", color=color_blanco)
+ax.set_title(f"Cancha: {largo}m x {ancho}m | Portería: {ancho_porteria:.1f}m", color=color_blanco, pad=6)
 ax.tick_params(colors=color_blanco)
 
 for spine in ax.spines.values():
     spine.set_visible(False)
+
+# Recortar espacio superior e inferior extra dentro de la figura
+fig.subplots_adjust(top=0.92, bottom=0.12)
 
 st.pyplot(fig, transparent=True)
